@@ -97,7 +97,8 @@ export const inject = []
  * @param ctx - client plugin context providing \`effect\`.
  */
 export function apply(ctx) {
-  installSkinAppearance(ctx)
+  if (typeof ctx.inject === "function") installSkinAppearance(ctx)
+  ctx.effect(installDetails, "dsh-arcade: disclosure controls")
   const host = globalThis
   if (host[ARCADE_RUNTIME_FLAG] === true) return
   host[ARCADE_RUNTIME_FLAG] = true
@@ -114,9 +115,10 @@ export function apply(ctx) {
 const outDir = join(SKIN_ROOT, 'src', 'client')
 mkdirSync(outDir, { recursive: true })
 const outFile = join(outDir, 'index.ts')
-writeFileSync(outFile, `${header}import { installSkinAppearance } from './appearance.ts'
+writeFileSync(outFile, `import { installDetails } from './details.ts'
+${header}import { installSkinAppearance } from './appearance.ts'
 
-${body}\n${shell}`, 'utf8')
+${body.replace('[class*="thinkBody"], [data-dsh-code-floating]', '[class*="thinkBody"]:not([data-arcade-window]), [data-dsh-code-floating]')}\n${shell}`, 'utf8')
 
 const lines = body.split('\n').length
 console.log(`gen-skin-client: read    ${source}`)

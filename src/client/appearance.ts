@@ -37,10 +37,10 @@ export function installSkinAppearance(ctx: any): void {
         if (!group || group.querySelector('[data-skin-appearance]')) return
         panel = document.createElement('label')
         panel.dataset.skinAppearance = ''
-        panel.textContent = '鲸鱼娘的自定义名字 '
+        panel.textContent = '大肥鱼的自定义名字 '
         const input = document.createElement('input')
-        input.type = 'text'; input.maxLength = 24; input.placeholder = '鲸鱼娘'
-        input.setAttribute('aria-label', '鲸鱼娘的自定义名字（外观设置）')
+        input.type = 'text'; input.maxLength = 24; input.placeholder = '大肥鱼'
+        input.setAttribute('aria-label', '大肥鱼的自定义名字（外观设置）')
         input.value = read(nameKey)
         input.addEventListener('input', () => {
           try { localStorage.setItem(nameKey, input.value) } catch {}

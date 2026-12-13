@@ -80,12 +80,37 @@ function mountPanel(rect, { pinned = true } = {}) {
   return { host, panel }
 }
 
-const settle = () => new Promise(resolve => { window.setTimeout(resolve, 5) })
+const settle = () => new Promise(resolve => { window.requestAnimationFrame(() => window.requestAnimationFrame(resolve)) })
 
 // ---------------------------------------------------------------- lifecycle --
 assert.equal(window.__dshArcadeWindowRuntime, undefined, 'no marker before mounting')
 
+document.body.setAttribute('data-dsh-arcade','')
 const unmount = mount()
+{
+  const view = document.createElement('div')
+  view.dataset.variant = 'think'
+  view.innerHTML = '<div data-disclosure-header><div role="button" data-disclosure-row aria-expanded="true"></div></div><div class="test_thinkBody">body</div>'
+  const row = view.querySelector('[role="button"]')
+  row.onclick = () => { row.setAttribute('aria-expanded', 'false'); view.lastChild.remove() }
+  document.body.append(view)
+  const frame = () => new Promise(resolve => window.requestAnimationFrame(() => window.requestAnimationFrame(resolve)))
+  await frame()
+  const panel = view.lastChild
+  assert.equal(panel.querySelectorAll('.arcade-bar button').length,4)
+  const w = panel.style.getPropertyValue('--aw-w')
+  panel.querySelector('[data-icon="minus"]').click()
+  assert.notEqual(panel.style.getPropertyValue('--aw-w'), w)
+  document.body.removeAttribute('data-dsh-arcade')
+  await frame()
+  assert.equal(panel.textContent,'body')
+  document.body.setAttribute('data-dsh-arcade','')
+  await frame()
+  panel.querySelector('[data-icon="close"]').click()
+  assert.equal(row.getAttribute('aria-expanded'), 'false')
+  view.remove()
+  await frame()
+}
 assert.equal(window.__dshArcadeWindowRuntime, true, 'mounting must claim the page-global install marker')
 
 // A second mount (the Harness patch, or a reload) must stand down: one click

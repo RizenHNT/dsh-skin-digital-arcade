@@ -3034,7 +3034,7 @@ body[data-dsh-arcade] [data-composer-card]::after {content:'INPUT / READY';posit
 body[data-dsh-arcade] [data-composer-card]:focus-within {border-color:#89f4ff!important;box-shadow:0 0 16px #3acbff44,inset 0 0 28px #16629c22!important;}
 body[data-dsh-arcade] [data-phase='active'] [data-conversation-scroll] {background:radial-gradient(ellipse at 95% 15%,#1b6da633,transparent 48%),repeating-linear-gradient(90deg,transparent 0 47px,#3683ad12 47px 48px),repeating-linear-gradient(0deg,transparent 0 47px,#3683ad12 47px 48px),#0b1c36cc;}
 body[data-dsh-arcade] [data-chat-flow] {position:relative;border:0!important;border-radius:0!important;box-shadow:none!important;background:linear-gradient(90deg,#37baff22 1px,transparent 1px) 14px 0/1px 100% no-repeat!important;}
-body[data-dsh-arcade] [data-chat-flow]::before {content:'LANXI / SESSION LINK';display:block;margin:12px 22px;color:#7cccdf;font:9px/18px var(--dsw-font-pixel);letter-spacing:1px;border-bottom:1px solid #46c8ff44;padding-bottom:8px;pointer-events:none;}
+body[data-dsh-arcade] [data-chat-flow]::before {content:'DAFEIYU / SESSION LINK';display:block;margin:12px 22px;color:#7cccdf;font:9px/18px var(--dsw-font-pixel);letter-spacing:1px;border-bottom:1px solid #46c8ff44;padding-bottom:8px;pointer-events:none;}
 body[data-dsh-arcade] [data-chat-flow] [data-chat-anchor-key] {border-radius:0!important;}
 body[data-dsh-arcade] [data-chat-flow] [class*='markdown'] {font-family:'Microsoft YaHei','Segoe UI',sans-serif;line-height:1.8;}
 /* Compact cabinet readings: moving ticks are decorative; cache fill is measured. */
@@ -3222,3 +3222,283 @@ body[data-dsh-arcade] [data-phase] [data-composer-card] [data-input-editor]::pla
 }
 body[data-dsh-arcade] [data-phase] [data-composer-card] [data-input-backdrop] {color:#e6f2ff;}
 body[data-dsh-arcade] [data-phase] [data-composer-card] [data-input-mirror] {visibility:hidden;}
+
+/* ---- Character presence in the chat view -------------------------------
+   The home page carries the full arcade scene. Inside a conversation the same
+   character stays as a quiet trace, so switching views never feels like
+   switching products: one faded whale mark floats over the transcript, and the
+   pixel mascot stands on the composer's top-left corner. Both are decoration:
+   no layout, no text, no pointer target, no reading surface. Text, code, and
+   reasoning keep their existing treatment, and both traces stay hidden while
+   the session is still showing its hero page. */
+
+body[data-dsh-arcade] [data-conversation-content][data-content-phase='active'][data-conversation-region='chat'] {
+  position: relative;
+}
+
+body[data-dsh-arcade] [data-conversation-content][data-content-phase='active'][data-conversation-region='chat']::after {
+  content: '';
+  position: absolute;
+  right: 26px;
+  top: 34%;
+  width: min(240px, 26vw);
+  aspect-ratio: 1;
+  pointer-events: none;
+  z-index: 0;
+  background: url('/assets/whale-workbench/whale-emblem.webp') center / contain no-repeat;
+  opacity: 0.075;
+  filter: drop-shadow(0 0 26px rgba(74, 190, 255, 0.3));
+  animation: dsh-chat-whale-drift 22s ease-in-out infinite alternate;
+}
+
+@keyframes dsh-chat-whale-drift {
+  0% { transform: translate3d(0, 0, 0) rotate(-2deg); opacity: 0.06; }
+  100% { transform: translate3d(-10px, -14px, 0) rotate(2deg); opacity: 0.1; }
+}
+
+/* The mascot stands on the composer's top-left corner: that strip is reserved
+   space above the input card, so the sprite never covers the transcript. */
+body[data-dsh-arcade] [data-conversation-content][data-content-phase='active'] [data-conversation-region='composer'] {
+  position: relative;
+}
+
+body[data-dsh-arcade] [data-conversation-content][data-content-phase='active'] [data-conversation-region='composer']::after {
+  content: '';
+  position: absolute;
+  left: 10px;
+  bottom: calc(100% - 8px);
+  width: 42px;
+  height: 42px;
+  pointer-events: none;
+  z-index: 2;
+  background: url('/assets/whale-workbench/lanxi-pixel-calm.svg') center / contain no-repeat;
+  image-rendering: pixelated;
+  opacity: 0.9;
+  filter: drop-shadow(0 0 10px rgba(90, 210, 255, 0.4));
+  animation: dsh-chat-mascot-idle 5.6s steps(2, end) infinite;
+}
+
+@keyframes dsh-chat-mascot-idle {
+  0%, 78%, 100% { transform: translateY(0); }
+  84% { transform: translateY(-3px); }
+}
+
+/* While a turn is running the mascot breathes instead of hopping, so the
+   status reads without a second progress indicator. */
+body[data-dsh-arcade] [data-conversation-content]:has([data-chat-running]) [data-conversation-region='composer']::after {
+  animation: dsh-chat-mascot-busy 1.6s ease-in-out infinite;
+}
+
+@keyframes dsh-chat-mascot-busy {
+  0%, 100% { opacity: 0.55; filter: drop-shadow(0 0 8px rgba(90, 210, 255, 0.35)); }
+  50% { opacity: 1; filter: drop-shadow(0 0 16px rgba(124, 231, 255, 0.65)); }
+}
+
+/* The CLI delegation card joins the tool-row HUD family: the plugin owns its
+   own colors through theme tokens, this only adds the cabinet frame. */
+body[data-dsh-arcade] [data-chat-flow] .cx-card {
+  margin: 6px 10px 6px 18px;
+  border: 1px solid rgba(124, 231, 255, 0.2);
+  border-radius: 6px;
+  background: linear-gradient(90deg, rgba(8, 18, 40, 0.9), rgba(14, 22, 47, 0.7));
+  box-shadow: inset 3px 0 0 rgba(124, 231, 255, 0.5), 0 0 18px rgba(91, 140, 255, 0.08);
+  color: #dff2ff;
+  font-family: var(--dsw-font-pixel);
+}
+
+body[data-dsh-arcade] [data-chat-flow] .cx-chip {
+  border-radius: 2px;
+  letter-spacing: 0.6px;
+}
+
+body[data-dsh-arcade] [data-chat-flow] .cx-text {
+  font-family: var(--dsw-font-pixel-small);
+}
+
+@media (max-width: 720px) {
+  body[data-dsh-arcade] [data-conversation-content][data-content-phase='active'] [data-conversation-region='composer']::after {
+    width: 32px;
+    height: 32px;
+    left: 6px;
+  }
+  body[data-dsh-arcade] [data-conversation-content][data-content-phase='active'][data-conversation-region='chat']::after {
+    width: min(150px, 34vw);
+    right: 14px;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  body[data-dsh-arcade] [data-conversation-content][data-content-phase='active'][data-conversation-region='chat']::after,
+  body[data-dsh-arcade] [data-conversation-content][data-content-phase='active'] [data-conversation-region='composer']::after {
+    animation: none;
+  }
+  body[data-dsh-arcade] [data-conversation-content][data-content-phase='active'][data-conversation-region='chat']::after {
+    opacity: 0.08;
+  }
+}
+
+/* Arcade | Disclosure windows, modern Web layout */
+body[data-dsh-arcade] [data-arcade-window][data-arcade-window] {
+  position:fixed!important; inset:var(--aw-y) auto auto var(--aw-x)!important;
+  width:var(--aw-w)!important; height:var(--aw-h)!important; min-width:0!important; min-height:0!important;
+  max-width:none!important; max-height:none!important; margin:0!important; box-sizing:border-box!important;
+  overflow:auto!important; overscroll-behavior:contain; transform:none!important; z-index:90!important;
+  padding:0 16px 16px!important; border-radius:3px!important; color:#e2edff!important;
+  background:linear-gradient(112deg,#101d39 30%,#11294a 100%)!important;
+  border:1px solid #5ecffd!important; box-shadow:0 18px 54px #020c27ad,0 0 20px #2b97ff45!important;
+  scrollbar-color:#376997 #102744; scroll-padding-top:58px;
+}
+body[data-dsh-arcade] [data-arcade-window] > .arcade-bar {
+  position:sticky; top:0; z-index:12; display:flex; align-items:center; gap:4px;
+  margin:0 -16px 12px; padding:3px 6px 3px 14px; user-select:none;
+  background:linear-gradient(95deg,#164b7d,#102848 85%); border-bottom:1px solid #3878a8;
+  box-shadow:0 4px 12px #07192e77;
+}
+.arcade-bar > span { flex:1; display:flex; align-items:center; gap:10px; font-size:14px; color:#ecfbff; touch-action:none; cursor:move; }
+.arcade-bar > span::before { content:""; width:16px; height:16px; background:conic-gradient(#7efaff 25%,#375ebe 0 50%,#9678ff 0 75%,transparent 0) 0 0/8px 8px; }
+.arcade-bar > span::after {content:"";flex:1;height:12px;background:radial-gradient(#71e7ff99 1px, transparent 1.5px) 0 0/6px 6px;mask-image:linear-gradient(90deg,#000,transparent)}
+body[data-dsh-arcade] .arcade-bar button {
+  display:grid!important; place-items:center; position:relative; width:34px; height:34px; padding:0!important;
+  border:1px solid #4475a2!important; background:#193b62!important; color:#cbfaff!important; border-radius:2px!important;
+}
+body[data-dsh-arcade] .arcade-bar button:is(:hover,:focus-visible) { background:#195e93!important; border-color:#62f2ff!important }
+body[data-dsh-arcade] .arcade-bar [data-icon="close"] { color:#fff!important; background:#63345b!important; border-color:#c55b96!important }
+.arcade-bar button::before,.arcade-bar button:is([data-icon="close"],[data-icon="plus"])::after {
+  content:""!important; position:absolute; inset:auto; width:14px;height:2px; background:currentColor;
+}
+.arcade-bar [data-icon="plus"]::after {transform:rotate(90deg)}
+.arcade-bar [data-icon="close"]::before {transform:rotate(45deg)}
+.arcade-bar [data-icon="close"]::after {transform:rotate(-45deg)}
+.arcade-bar [data-icon="maximize"]::before {height:12px; background:none; border:2px solid; box-sizing:border-box}
+.arcade-bar [aria-pressed="true"]::before {box-shadow:3px -3px 0 -2px #193b62,4px -4px}
+body[data-dsh-arcade] [data-arcade-window] > :not(.arcade-bar) {max-height:none; overflow-wrap:anywhere}
+@media(max-width:640px),(pointer:coarse) {
+  body[data-dsh-arcade] .arcade-bar button {width:42px; height:42px}
+  .arcade-bar > span::before {display:none}
+  .arcade-bar > span {white-space:nowrap; font-size:13px}
+}
+@media(prefers-reduced-motion:no-preference) {
+  .arcade-bar > span::after {animation:aw-flow 8s linear infinite}
+  body[data-dsh-arcade] [data-arcade-window] {animation:aw-open .18s ease-out}
+  @keyframes aw-open {from{opacity:.45;clip-path:inset(0 0 22% 0)}to{opacity:1;clip-path:inset(0)}}
+  @keyframes aw-flow {to{background-position:60px 0}}
+}
+
+/* Arc light. Keep the centre of the transcript quiet and animate the edges. */
+body[data-dsh-arcade] [data-whale-scene] {
+  background-color:#112954;
+  background-image:linear-gradient(110deg,#10234aee,#144e8c77 68%,#4964d336),linear-gradient(90deg,#55dfff25 1px,transparent 1px),linear-gradient(#55dfff25 1px,transparent 1px);
+  background-size:auto,24px 24px,24px 24px;
+}
+body[data-dsh-arcade] [data-arcade-start-menu] button[data-arcade-option] {
+  border-bottom:1px solid #69b5ff35; min-height:38px;
+}
+body[data-dsh-arcade] [data-arcade-start-menu] button[data-arcade-option]:is(:hover,:focus-visible) {
+  background:linear-gradient(90deg,#1b62b8,#247abb40);
+  box-shadow:inset 3px 0 #84faff;
+}
+body[data-dsh-arcade] [data-conversation-content][data-content-phase="active"] [data-conversation-scroll] {
+  background-image:linear-gradient(90deg,#39669913 1px,transparent 1px),linear-gradient(#39669913 1px,transparent 1px);
+  background-size:28px 28px;
+}
+body[data-dsh-arcade] [data-conversation-content][data-content-phase="active"] [data-conversation-scroll]::before {
+  content:""; pointer-events:none; position:absolute; top:0; bottom:0; left:0; right:0;
+  background:conic-gradient(from 90deg at 3px 3px,transparent 75%,#63dbff75 0) left top/10px 10px,
+    conic-gradient(from 90deg at 3px 3px,transparent 75%,#8a8cff55 0) right top/14px 14px;
+  mask-image:linear-gradient(90deg,#000,transparent 6%,transparent 94%,#000);
+  opacity:.55;
+}
+body[data-dsh-arcade] [role=dialog] button[class*="themeCube"] {border-radius:3px;min-width:0;min-height:62px}
+body[data-dsh-arcade] [role=dialog] button[class*="themeCube"]:is([aria-pressed=true],[aria-checked=true]) {border-color:#6eeaff;background:#173965;box-shadow:inset 0 -3px #64dcff}
+body[data-dsh-arcade] [role=dialog] button[aria-haspopup=listbox] {background-color:#15335a;color:#e4f3ff}
+body[data-dsh-arcade] [data-disclosure-header] [data-disclosure-row][aria-expanded=true] {color:#96efff}
+@media(prefers-reduced-motion:no-preference) {
+  body[data-dsh-arcade] [data-conversation-content][data-content-phase="active"] [data-conversation-scroll]::before {animation:arcade-lattice 16s linear infinite}
+  @keyframes arcade-lattice {to{background-position:left -50px,right 28px}}
+}
+@media(max-width:580px) {
+  body[data-dsh-arcade] [data-arcade-start-menu] button[data-arcade-option] {min-height:44px}
+  body[data-dsh-arcade] [data-character-name],body[data-dsh-arcade] [data-skin-appearance] input {font-size:16px}
+  body[data-dsh-arcade] [data-conversation-content] [data-composer-seat] {padding-bottom:env(safe-area-inset-bottom,0px)}
+  body[data-dsh-arcade] [data-conversation-content][data-content-phase="active"] [data-conversation-scroll]::before {opacity:.3}
+}
+
+/* Keep the branch picker outside the numbered command set. */
+body[data-dsh-arcade] [data-arcade-start-menu] [data-forge-worktree] button::before {content:none!important}
+body[data-dsh-arcade] [data-arcade-start-menu] [data-forge-worktree] button {
+  background:none!important;box-shadow:none!important;color:#adbfdc;font:12px/1.4 system-ui,sans-serif;
+  padding:0 4px; min-width:0; width:auto; height:32px;
+}
+body[data-dsh-arcade] [data-arcade-start-menu] [data-forge-worktree] button span {font:12px/1.4 system-ui,sans-serif;color:#c6ddf6}
+body[data-dsh-arcade] [data-arcade-start-menu] [data-forge-worktree] {display:flex;align-items:center;flex-wrap:nowrap;width:100%;gap:6px;justify-content:space-between;min-width:0}
+body[data-dsh-arcade] [data-forge-worktree] label {flex:none;white-space:nowrap}
+body[data-dsh-arcade] [data-arcade-hero-controls] [class*="heroOptions"] {width:100%;margin:0;min-width:0;border-top:1px solid #81adff24}
+body[data-dsh-arcade] [data-arcade-hero-controls] [class*="heroWorkspaceRow"] {width:100%;padding:0;margin:0;gap:5px}
+body[data-dsh-arcade] [data-arcade-start-menu] {max-width:410px;grid-template-columns:minmax(0,1fr)}
+body[data-dsh-arcade] [data-arcade-start-menu] button[data-arcade-option] {
+  position:relative;box-sizing:border-box;gap:9px;padding:0 12px;min-height:43px;width:100%;
+  font:14px/1.3 var(--dsw-font-pixel,monospace); border-radius:0; transition:background-color .18s,box-shadow .18s;
+}
+body[data-dsh-arcade] [data-arcade-start-menu] button[data-arcade-option="01"] span {font-size:12px}
+body[data-dsh-arcade] [data-arcade-start-menu] button[data-arcade-option] small {color:#d0e6ff;font-size:13px}
+body[data-dsh-arcade] [data-arcade-hero-controls] button[data-arcade-option]:not(:has([data-arcade-option-title])) > span {
+  margin-left:auto;min-width:0;flex:0 1 auto;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;text-align:right;
+  font:13px/1.4 system-ui,sans-serif;color:#cee9ff;
+}
+body[data-dsh-arcade] [data-arcade-hero-controls] button[data-arcade-option]:not(:has([data-arcade-option-title]))::after {
+  flex:none;order:-1;position:static;font:14px/1.3 var(--dsw-font-pixel,monospace);color:#baf4ff;display:block;width:auto;height:auto;background:none;
+}
+body[data-dsh-arcade] [data-arcade-hero-controls] button[data-arcade-option="02"]:not(:has([data-arcade-option-title]))::after {content:"02  WORKSPACE"}
+body[data-dsh-arcade] [data-arcade-hero-controls] button[data-arcade-option="03"]:not(:has([data-arcade-option-title]))::after {content:"03  MODE"}
+body[data-dsh-arcade] [data-arcade-start-menu][data-selected-option] [data-arcade-hero-controls] button[data-arcade-option]::before {
+  content:"▶";position:absolute;left:-13px;top:50%;margin-top:-9px;width:13px;height:18px;font:14px/18px sans-serif;
+  color:#85f7ff;opacity:0;pointer-events:none;
+}
+body[data-dsh-arcade] [data-arcade-start-menu][data-selected-option="02"] button[data-arcade-option="02"]::before,
+body[data-dsh-arcade] [data-arcade-start-menu][data-selected-option="03"] button[data-arcade-option="03"]::before {opacity:1!important}
+body[data-dsh-arcade] [data-whale-signature]:has(input) span {display:none}
+body[data-dsh-arcade] [data-whale-signature] input {background:#102848dc;color:#e1fbff;border:1px solid #73eaff70;padding:1px 8px}
+@media(max-width:640px) {
+  body[data-dsh-arcade] [data-content-phase] [data-composer-card][data-composer-card]::after,
+  body[data-dsh-arcade] [data-content-phase] [data-composer-card][data-composer-card]:focus-within::after {content:none!important}
+  body[data-dsh-arcade] [data-arcade-start-menu] button[data-arcade-option] {min-height:44px}
+  body[data-dsh-arcade] [data-arcade-start-menu] [data-forge-worktree] button {height:38px;max-width:55%}
+}
+@media(max-height:600px) and (max-width:640px) {
+  body[data-dsh-arcade] [data-whale-scene] {grid-template-columns:minmax(0,1fr) 86px;gap:3px 8px;padding-top:6px;padding-bottom:6px}
+  body[data-dsh-arcade] [data-whale-art] {min-height:112px;height:112px}
+  body[data-dsh-arcade] [data-whale-scene] :is(.whale-welcome,[data-whale-eyebrow],[data-arcade-select-label]) {display:none}
+  body[data-dsh-arcade] [data-arcade-start-menu] {margin-top:4px}
+}
+
+body[data-dsh-arcade] [data-arcade-start-menu] [data-forge-worktree] {flex-direction:row!important}
+body[data-dsh-arcade] [data-arcade-hero-controls] [data-arcade-option]:not(:hover):not(:focus-visible):not([aria-expanded=true]) {text-shadow:none}
+body[data-dsh-arcade] [data-content-phase=hero] [data-conversation-scroll] {justify-content:safe center}
+body[data-dsh-arcade] [data-arcade-start-menu][data-selected-option="01"] button[data-arcade-option="02"]:not(:hover):not(:focus-visible),
+body[data-dsh-arcade] [data-arcade-start-menu][data-selected-option="01"] button[data-arcade-option="03"]:not(:hover):not(:focus-visible) {
+  box-shadow:none!important;background:#102e534d!important;
+}
+@media(max-width:640px) and (max-height:530px) {
+  body[data-dsh-arcade] [data-content-phase=hero] [data-conversation-scroll] {justify-content:flex-start!important}
+  body[data-dsh-arcade] [data-content-phase=hero] [data-composer-seat] {margin-block:0!important;flex:none}
+  body[data-dsh-arcade] [data-content-phase=hero] [class*="_composerHero"] {margin-block:6px;row-gap:5px}
+  body[data-dsh-arcade] [data-whale-scene] {padding-block:4px;}
+  body[data-dsh-arcade] [data-whale-art] {height:86px;min-height:86px;}
+  body[data-dsh-arcade] [data-whale-art] [data-whale-signature] {bottom:0;}
+  body[data-dsh-arcade] [data-whale-headline] {margin:0}
+  body[data-dsh-arcade] [data-whale-headline] > span:first-child {font-size:18px}
+  body[data-dsh-arcade] [data-arcade-title] {margin:0;}
+  body[data-dsh-arcade] [data-arcade-title] strong {font-size:21px;}
+}
+
+@media(max-width:640px) {
+  body[data-dsh-arcade] [data-whale-art] [data-whale-portrait] {inset:8px 0 14px; width:100%;height:auto;max-width:none;}
+}
+@media(max-width:640px) and (max-height:600px) {
+  body[data-dsh-arcade] [data-whale-art] [data-whale-portrait] {inset:1px 0 17px; width:100%;height:auto;}
+  body[data-dsh-arcade] [data-whale-art] [data-whale-portrait] img {object-position:top center}
+  body[data-dsh-arcade] [data-whale-art] [data-whale-signature] {right:2px;bottom:1px;width:calc(100% - 4px);max-width:100%}
+  body[data-dsh-arcade] [data-whale-art] [data-character-name] {font:12px/19px system-ui,sans-serif;text-align:center;padding:0}
+  body[data-dsh-arcade] [data-whale-art] :is([data-whale-pixel-companion],[data-arcade-player-label]) {display:none}
+  body[data-dsh-arcade] [data-whale-art] [data-arcade-portal] {width:95%;height:95%}
+}

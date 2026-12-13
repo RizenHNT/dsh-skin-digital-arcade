@@ -1,3 +1,4 @@
+import { installDetails } from './details.ts'
 /**
  * Rizen Signal Console — window runtime, client half.
  *
@@ -19,7 +20,7 @@ import { installSkinAppearance } from './appearance.ts'
  * has detached. One constant keeps the installers from disagreeing about what a
  * window is; adding a surface means editing this line only.
  */
-const WINDOW_SELECTOR = '[data-dsh-detail-panel], [class*="thinkBody"], [data-dsh-code-floating]'
+const WINDOW_SELECTOR = '[data-dsh-detail-panel], [class*="thinkBody"]:not([data-arcade-window]), [data-dsh-code-floating]'
 
 /** The same surfaces, restricted to the ones parked in the dock. */
 const WINDOW_MINIMIZED_SELECTOR = [
@@ -883,7 +884,8 @@ export const inject = []
  * @param ctx - client plugin context providing `effect`.
  */
 export function apply(ctx) {
-  installSkinAppearance(ctx)
+  if (typeof ctx.inject === "function") installSkinAppearance(ctx)
+  ctx.effect(installDetails, "dsh-arcade: disclosure controls")
   const host = globalThis
   if (host[ARCADE_RUNTIME_FLAG] === true) return
   host[ARCADE_RUNTIME_FLAG] = true

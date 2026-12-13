@@ -1,6 +1,6 @@
 {
   "name": "dsh-skin-digital-arcade",
-  "version": "0.3.2",
+  "version": "0.4.0",
   "description": "Pixel neon arcade theme for DeepSeek Harness with opt-in appearance, whale-girl artwork, local custom display names and telemetry HUD integration",
   "type": "module",
   "main": "index.js",
@@ -16,6 +16,7 @@
     "skin.css",
     "assets/",
     "README.md",
+    "preview/",
     "LICENSE",
     "harness-integration/",
     "tools/apply-harness-integration.mjs"
