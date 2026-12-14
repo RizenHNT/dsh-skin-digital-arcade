@@ -5,7 +5,7 @@ export function installDetails() {
   const host = window as any
   if (host[key]) return () => {}
   host[key] = true
-  const entries = new Map<HTMLElement, { update: () => void, dispose: () => void }>()
+  const entries = new Map<HTMLElement, { toggle: HTMLElement, repair: () => void, update: () => void, dispose: () => void }>()
   const selected = new WeakSet<Element>()
   const selector = '[data-disclosure-header] [data-disclosure-row][aria-expanded="true"], [data-disclosure-header] [data-disclosure-row] > button[aria-expanded="true"]'
   const vv = window.visualViewport
@@ -46,6 +46,7 @@ export function installDetails() {
     button(zh ? '放大面板' : 'Enlarge', 'plus', () => change(1.25))
     const expand = button('', 'maximize', () => { full = !full; update() })
     button(zh ? '关闭面板' : 'Close', 'close', close)
+    const controls = Array.from(bar.children)
     panel.dataset.arcadeWindow = think ? 'think' : 'tool'
     panel.prepend(bar)
     // Top layer escapes transformed transcript ancestors on small viewports.
@@ -54,7 +55,56 @@ export function installDetails() {
       panel.setAttribute('popover', 'manual')
       try { panel.showPopover() } catch { panel.removeAttribute('popover') }
     }
+    // The grips live in viewport coordinates, outside the scrollable text.
+    // Clamp each dragged side independently so its opposite edge stays put.
+    const grips = document.createElement('div')
+    grips.className = 'arcade-grips'
+    grips.setAttribute('aria-hidden','true')
+    const directions = ['n','ne','e','se','s','sw','w','nw']
+    for (const side of directions) {
+      const grip = document.createElement('i')
+      grip.dataset.edge = side
+      grip.style.setProperty('cursor', side + '-resize', 'important')
+      grip.onpointerdown = e => {
+        if (full || e.button !== 0 || e.isPrimary === false) return
+        e.preventDefault()
+        e.stopPropagation()
+        const rect = panel.getBoundingClientRect()
+        const offsetX = vv?.offsetLeft || 0
+        const offsetY = vv?.offsetTop || 0
+        const left = rect.left - offsetX, top = rect.top - offsetY
+        const right = left + rect.width, bottom = top + rect.height
+        const width = vv?.width || innerWidth, height = vv?.height || innerHeight
+        const gap = width < 580 ? 8 : 16
+        const minW = Math.min(290, width - 2 * gap)
+        const minH = Math.min(154, height - 2 * gap)
+        const clamp = (v:number, min:number, max:number) => Math.min(max,Math.max(min,v))
+        const move = (m:PointerEvent) => {
+          if (m.pointerId !== e.pointerId) return
+          const dx = m.clientX - e.clientX, dy = m.clientY - e.clientY
+          x = side.includes('w') ? clamp(left + dx, gap, right - minW) : left
+          y = side.includes('n') ? clamp(top + dy, gap, bottom - minH) : top
+          w = (side.includes('e') ? clamp(right + dx, left + minW, width - gap) : right) - x
+          h = (side.includes('s') ? clamp(bottom + dy, top + minH, height - gap) : bottom) - y
+          update()
+        }
+        const finish = (m:PointerEvent) => {
+          if (m.pointerId !== e.pointerId) return
+          if (m.type === 'pointerup') move(m)
+          grip.onpointermove = grip.onpointerup = grip.onpointercancel = grip.onlostpointercapture = null
+          delete panel.dataset.arcadeSizing
+          if (grip.hasPointerCapture?.(e.pointerId)) grip.releasePointerCapture(e.pointerId)
+        }
+        grip.setPointerCapture?.(e.pointerId)
+        panel.dataset.arcadeSizing = side
+        grip.onpointermove = move
+        grip.onpointerup = grip.onpointercancel = grip.onlostpointercapture = finish
+      }
+      grips.append(grip)
+    }
+    panel.append(grips)
     function update() {
+      grips.hidden = full
       const width = vv?.width || innerWidth
       const height = vv?.height || innerHeight
       const gap = full ? 4 : width < 580 ? 8 : 16
@@ -93,8 +143,16 @@ export function installDetails() {
     }
     document.addEventListener('keydown', escape, true)
     update()
-    entries.set(panel, { update, dispose() {
+    entries.set(panel, { toggle, update, repair() {
+      // Streaming updates can replace just one control or the entire toolbar.
+      // Restore the same elements so keyboard handlers and bounds survive.
+      if (controls.some((el, i) => bar.children[i] !== el)) bar.replaceChildren(...controls)
+      if (bar.parentElement !== panel) panel.prepend(bar)
+      if (grips.parentElement !== panel) panel.append(grips)
+    }, dispose() {
       document.removeEventListener('keydown', escape, true)
+      grips.remove()
+      delete panel.dataset.arcadeSizing
       bar.remove()
       if (pop) panel.removeAttribute('popover')
       delete panel.dataset.arcadeWindow
@@ -106,10 +164,12 @@ export function installDetails() {
     frame = 0
     const active = document.body.hasAttribute('data-dsh-arcade')
     for (const [panel, record] of entries) {
-      if (!active || !panel.isConnected || !panel.querySelector(':scope > .arcade-bar')) {
+      if (!active || !panel.isConnected || !record.toggle.isConnected ||
+          record.toggle.getAttribute('aria-expanded') !== 'true' ||
+          record.toggle.closest('[data-disclosure-header]')?.nextElementSibling !== panel) {
         record.dispose()
         entries.delete(panel)
-      }
+      } else record.repair()
     }
     if (!active) return
     for (const toggle of document.querySelectorAll<HTMLElement>(selector)) {

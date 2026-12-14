@@ -3349,7 +3349,7 @@ body[data-dsh-arcade] [data-arcade-window][data-arcade-window] {
   scrollbar-color:#376997 #102744; scroll-padding-top:58px;
 }
 body[data-dsh-arcade] [data-arcade-window] > .arcade-bar {
-  position:sticky; top:0; z-index:12; display:flex; align-items:center; gap:4px;
+  position:sticky; top:0; left:-16px; z-index:12; display:flex; align-items:center; gap:4px;
   margin:0 -16px 12px; padding:3px 6px 3px 14px; user-select:none;
   background:linear-gradient(95deg,#164b7d,#102848 85%); border-bottom:1px solid #3878a8;
   box-shadow:0 4px 12px #07192e77;
@@ -3501,4 +3501,43 @@ body[data-dsh-arcade] [data-arcade-start-menu][data-selected-option="01"] button
   body[data-dsh-arcade] [data-whale-art] [data-character-name] {font:12px/19px system-ui,sans-serif;text-align:center;padding:0}
   body[data-dsh-arcade] [data-whale-art] :is([data-whale-pixel-companion],[data-arcade-player-label]) {display:none}
   body[data-dsh-arcade] [data-whale-art] [data-arcade-portal] {width:95%;height:95%}
+}
+
+/* Pointer targets sit astride the frame, leaving the scrollbar and body usable. */
+body[data-dsh-arcade] [data-arcade-window] > .arcade-grips {
+  --edge:10px; --corner:20px; --bleed:6px;
+  display:block; position:fixed; pointer-events:none; z-index:20;
+  left:var(--aw-x); top:var(--aw-y); width:var(--aw-w); height:var(--aw-h);
+  margin:0; padding:0; box-sizing:border-box; border:0; overflow:visible;
+}
+body[data-dsh-arcade] [data-arcade-window] > .arcade-grips[hidden] {display:none!important}
+body[data-dsh-arcade] [data-arcade-window] > .arcade-grips > i {
+  position:absolute; pointer-events:auto;touch-action:none; user-select:none; display:block;
+  width:var(--corner);height:var(--corner);margin:0;padding:0;box-sizing:border-box;
+}
+.arcade-grips [data-edge*="n"]{top:calc(-1 * var(--bleed))}
+.arcade-grips [data-edge*="s"]{bottom:calc(-1 * var(--bleed))}
+.arcade-grips [data-edge*="e"]{right:calc(-1 * var(--bleed))}
+.arcade-grips [data-edge*="w"]{left:calc(-1 * var(--bleed))}
+body[data-dsh-arcade] [data-arcade-window] > .arcade-grips > :is([data-edge=n],[data-edge=s]) {
+  left:calc(var(--corner) - var(--bleed));right:calc(var(--corner) - var(--bleed));width:auto;height:var(--edge);
+}
+body[data-dsh-arcade] [data-arcade-window] > .arcade-grips > :is([data-edge=e],[data-edge=w]) {
+  top:calc(var(--corner) - var(--bleed));bottom:calc(var(--corner) - var(--bleed));height:auto;width:var(--edge);
+}
+.arcade-grips [data-edge=se]::before {
+  content:"";position:absolute;right:var(--bleed);bottom:var(--bleed);width:13px;height:13px;
+  background:repeating-linear-gradient(-45deg,#93f9ff 0 2px,transparent 2px 5px);clip-path:polygon(100% 0,100% 100%,0 100%);
+}
+body[data-dsh-arcade] [data-arcade-sizing] {user-select:none;box-shadow:0 0 0 1px #95f9ff,0 12px 42px #00265fb5!important}
+.arcade-grips i:hover {background:#5edbff2b}
+body[data-dsh-arcade] .arcade-bar > span {min-width:0;overflow:hidden;white-space:nowrap}
+body[data-dsh-arcade] .arcade-bar button {flex:none}
+body[data-dsh-arcade] .arcade-bar button:focus-visible {outline:2px solid #9cfaff;outline-offset:1px}
+@media(max-width:315px){
+  body[data-dsh-arcade] .arcade-bar button {width:clamp(30px,13vw,42px)}
+  body[data-dsh-arcade] [data-arcade-window] > .arcade-bar {gap:2px;padding-inline:5px}
+}
+@media(pointer:coarse){
+  body[data-dsh-arcade] [data-arcade-window] > .arcade-grips {--edge:14px;--corner:24px;--bleed:8px}
 }
