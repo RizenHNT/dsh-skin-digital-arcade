@@ -24,6 +24,7 @@ export const inject = ['webServer']
 
 const HERE = fileURLToPath(new URL('.', import.meta.url))
 const SKIN_CSS = readFileSync(join(HERE, 'skin.css'), 'utf8')
+const TIDE_CSS = readFileSync(join(HERE, 'tide.css'), 'utf8')
 const ASSET_DIR = join(HERE, 'assets')
 
 /** Content type per asset extension (only the skin's own asset set is served). */
@@ -65,7 +66,7 @@ function serveAsset(req, res) {
 
 /** Inject the skin stylesheet into every served index.html. */
 function injectSkin(html) {
-  const style = `<style data-plugin="skin-digital-arcade">\n${SKIN_CSS}\n</style>`
+  const style = `<style data-plugin="skin-digital-arcade">\n${SKIN_CSS}\n</style>\n<style data-plugin="digital-arcade-tide">\n${TIDE_CSS}\n</style>\n<script defer src="/skin-assets/tide-050.js"></script>`
   const head = html.indexOf('</head>')
   if (head === -1) return `${html}${style}`
   return `${html.slice(0, head)}${style}${html.slice(head)}`
